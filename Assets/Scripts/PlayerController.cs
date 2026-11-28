@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ public class PlayerController : MonoBehaviour
     public Animator animator;
     public Camera camera;
     public InputHandler inputHandler;
+    
+    // private SurfaceSampler _SurfaceSampler;
 
     [Header("Controls")] public float playerSpeed = 5.0f;
     public float jumpHeight = 10f;
@@ -20,11 +23,14 @@ public class PlayerController : MonoBehaviour
     private Ray _tetherRaycast;
     private LineRenderer _lineRenderer;
     private Material _lineMaterial;
+    [SerializeField] private RandomAudioClip _crystalChimeRandomClip;
     
     private const float TetherMinLength = 1f;
     private const float TetherMaxLength = 15f;
     private const float TetherRetractExtendSpeed = 10f;
     private const float TetherShootPauseSeconds = 0.1f;
+
+    private const float AimAssistRadius = 8f;
 
     private readonly Color _maxTensionColor = Color.saddleBrown;
     private readonly Color _slackColor = Color.softYellow;
@@ -67,6 +73,8 @@ public class PlayerController : MonoBehaviour
         _lineRenderer = GetComponent<LineRenderer>();
         _lineMaterial = _lineRenderer.material;
         _lineRenderer.enabled = false;
+
+        // _SurfaceSampler = GetComponent<SurfaceSampler>();
     
         _tetherRaycast = new Ray(transform.position, camera.transform.forward);
         
@@ -108,6 +116,8 @@ public class PlayerController : MonoBehaviour
         }
 
         LeashSelf();
+
+        print(SurfaceSampler.GetSurfaceTypeFromTerrain(gameObject.transform.position, Terrain.activeTerrain));
     }
 
     void UpdateLineColor()
@@ -119,7 +129,7 @@ public class PlayerController : MonoBehaviour
     {
         if (_lineRenderer.enabled)
         {
-            _grapplePoint = Vector3.zero;
+            _grapplePoint = Vector3.negativeInfinity;
             _lineRenderer.enabled = false;
             _tetherExtending = false;
             return;
@@ -127,25 +137,103 @@ public class PlayerController : MonoBehaviour
         _tetherRaycast.origin = transform.position;
         _tetherRaycast.direction = camera.transform.forward;
         // Debug.DrawRay(transform.position, _tetherRaycast.direction * TetherMaxLength, Color.red);
-        if (Physics.Raycast(_tetherRaycast, out RaycastHit hit, TetherMaxLength, 1))
+
+        if (!SearchForGrapplePoint(out _grapplePoint))
         {
-            _grapplePoint = hit.point;
-            _lineRenderer.enabled = true;
-            _tetherExtending = true;
-            _lineRenderer.SetPosition(0, transform.position);
-            _lineRenderer.SetPosition(1, transform.position);
-            _tetherCurrentLength = (_grapplePoint - transform.position).magnitude;
-            if (Time.timeScale == 0f)
-            {
-                return;
-            }
-            Time.timeScale = 0f;
-            StartCoroutine(PauseGame(TetherShootPauseSeconds));
+            return;
         }
+        AudioSource.PlayClipAtPoint(_crystalChimeRandomClip.GetClip(), _grapplePoint);
+        _lineRenderer.enabled = true;
+        _tetherExtending = true;
+        _lineRenderer.SetPosition(0, transform.position);
+        _lineRenderer.SetPosition(1, transform.position);
+        _tetherCurrentLength = (_grapplePoint - transform.position).magnitude;
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
+        Time.timeScale = 0f;
+        StartCoroutine(PauseGame(TetherShootPauseSeconds));
+    }
+
+    private bool SearchForGrapplePoint(out Vector3 grapplePoint)
+    {
+        grapplePoint = Vector3.zero;
+
+        Vector3 searchEndPoint;
+        
+        if (Physics.Raycast(_tetherRaycast, out RaycastHit hit, TetherMaxLength, 1 | 1 << 6))
+        {
+            if (hit.collider.gameObject.layer == 6)
+            { // We hit a crystal, so return the hit point as is.
+                grapplePoint = hit.point;
+                return true;
+            }
+            
+            if (SearchInSphereForCollider(out Collider c, hit.point, 1 << 6))
+            { // There's a collider in range at the hit point, so return that.
+                grapplePoint = c.gameObject.transform.position;
+                return true;
+            }
+
+            searchEndPoint = hit.point; 
+        }
+        else
+        {
+            searchEndPoint = gameObject.transform.position + (_tetherRaycast.direction * TetherMaxLength);
+        }
+        
+        // Finally, try an iterative search from player to end point for last aim assist check.
+        Vector3 searchPoint = gameObject.transform.position;
+        Vector3 searchDirection = _tetherRaycast.direction;
+
+        int searchSteps = (int) ( (searchPoint - searchEndPoint).magnitude / AimAssistRadius );
+        
+        for (int i = 0; i < searchSteps; i++)
+        {
+            searchPoint += searchDirection * (AimAssistRadius * 2);
+            if (SearchInSphereForCollider(out Collider c, searchPoint, 1 << 6))
+            {
+                grapplePoint = c.gameObject.transform.position;
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    private bool SearchInSphereForCollider(out Collider collider, Vector3 searchPosition, int layerMask)
+    {
+        collider = null;
+        Collider[] nearbyColliders = new Collider[10];
+        int colliderCount = Physics.OverlapSphereNonAlloc(searchPosition, AimAssistRadius, nearbyColliders, layerMask);
+            
+        if (colliderCount == 0)
+        {
+            return false;
+        }
+
+
+        Collider closestCollider = nearbyColliders[0];
+        float closestDistance = float.PositiveInfinity;
+
+        for (int i = 0; i < colliderCount; i++)
+        {
+            Collider c = nearbyColliders[i];
+            float distance = (searchPosition - c.gameObject.transform.position).magnitude;
+            if (distance < closestDistance)
+            {
+                closestCollider = c;
+                closestDistance = distance;
+            }
+        }
+
+        collider = closestCollider;
+        return true;
     }
 
     /**
-     * Extends the line renderer until it reaches the grapple point. 
+     * Extends the line renderer until it reaches the grapple point.
      */
     private void ExtendTether()
     {
