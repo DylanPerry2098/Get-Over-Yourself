@@ -59,6 +59,7 @@ public class NPCController : MonoBehaviour
     {
         Vector3 direction = playerPos - transform.position;
         direction.y = 0;
-        transform.rotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, -90f, 0f);
+        transform.rotation = Quaternion.LookRotation(direction) 
+                             * Quaternion.Euler(0f, -90f, 0f); // REMOVE ONCE MODEL IS IMPORTED
     }
 }

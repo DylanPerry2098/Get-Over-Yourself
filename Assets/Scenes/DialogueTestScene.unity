@@ -222,6 +222,11 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &235615629 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1860621694804281524, guid: 8ac767a62692f3340af6cc1c0b1ad75e, type: 3}
+  m_PrefabInstance: {fileID: 824502400}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &244303747
 GameObject:
   m_ObjectHideFlags: 0
@@ -1019,7 +1024,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3967896689750559874, guid: 8ac767a62692f3340af6cc1c0b1ad75e, type: 3}
   m_PrefabInstance: {fileID: 824502400}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 235615629}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ae570dc725701194db908d0b88147e02, type: 3}
@@ -1030,7 +1035,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8940058809058384306, guid: 8ac767a62692f3340af6cc1c0b1ad75e, type: 3}
   m_PrefabInstance: {fileID: 824502400}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 235615629}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f8c17e863d5d6d4ebeeda590a86a3d8, type: 3}
@@ -1556,6 +1561,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueTriggerManager
   npcTag: NPC
+  player: {fileID: 235615629}
 --- !u!4 &1853449049
 Transform:
   m_ObjectHideFlags: 0
