@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 public class DialogueTriggerManager : MonoBehaviour
 {
     [SerializeField] private string npcTag = "NPC";
+    [SerializeField] private GameObject player;
+    
     private int npcToPlayerDist = 4;
 
     private Camera mainCamera;
@@ -38,6 +40,8 @@ public class DialogueTriggerManager : MonoBehaviour
                     npcScript = selectedNPC.GetComponent<NPCController>();
                     if (npcScript != null)
                     {
+                       npcScript.RotateTowardPlayer(player.transform.position);
+                       Debug.Log(selectedNPC.name);
                         // then show "Press T to talk" above the NPC
                         npcScript.ShowTriggerText(true);
                         if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)

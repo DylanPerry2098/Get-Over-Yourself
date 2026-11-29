@@ -52,13 +52,13 @@ public class NPCController : MonoBehaviour
 
     public void ShowTriggerText(bool show)
     {
-        if (isSpeaking)
-        {
-            triggerText.enabled = false;
-        }
-        else
-        {
-            triggerText.enabled = show;
-        }
+        triggerText.enabled = !isSpeaking && show;
+    }
+
+    public void RotateTowardPlayer(Vector3 playerPos)
+    {
+        Vector3 direction = playerPos - transform.position;
+        direction.y = 0;
+        transform.rotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0f, -90f, 0f);
     }
 }
