@@ -1741,6 +1741,34 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: dialogueLines.Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: 'dialogueLines.Array.data[0]'
+      value: Hello!
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: 'dialogueLines.Array.data[1]'
+      value: This is me testing out the dialogue.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: 'dialogueLines.Array.data[2]'
+      value: Crazy? I was crazy once. They locked me in a room. A rubber room. A rubber room with rats. The rats made me crazy.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: 'dialogueLines.Array.data[3]'
+      value: Crazy? I was crazy once.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: 'dialogueLines.Array.data[4]'
+      value: Jk that's all.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: 'dialogueLines.Array.data[5]'
+      value: Goodbye!
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

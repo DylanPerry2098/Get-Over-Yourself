@@ -11,7 +11,7 @@ public class NPCController : MonoBehaviour
     private TextMeshPro triggerText;
     private Canvas dialogueBox;
     private TextMeshProUGUI shownText;
-    private List<string> testText = new() {"hi", "how", "are", "you", "goodbye"};
+    [SerializeField, TextArea(2, 5)] private string[] dialogueLines;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -23,16 +23,16 @@ public class NPCController : MonoBehaviour
         shownText = dialogueBox.GetComponentInChildren<TextMeshProUGUI>();
         triggerText.enabled = false;
         dialogueBox.gameObject.SetActive(false);
-        shownText.text = testText[0];
+        shownText.text = dialogueLines[0];
     }
 
     // Update is called once per frame
     void Update()
     {
-        shownText.text = testText[currentLineIndex];
+        shownText.text = dialogueLines[currentLineIndex];
         if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame && isSpeaking)
         {
-            if (currentLineIndex + 1 < testText.Count)
+            if (currentLineIndex + 1 < dialogueLines.Length)
             {
                 currentLineIndex += 1;
             }
