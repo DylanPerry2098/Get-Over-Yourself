@@ -5,17 +5,17 @@ public class DialogueTriggerManager : MonoBehaviour
 {
     public GameObject player;
     
-    private string npcTag = "NPC";
-    private int npcToPlayerDist = 4;
+    private string _npcTag = "NPC";
+    private int _npcToPlayerDist = 4;
     
-    private Camera mainCamera;
-    private GameObject selectedNPC;
-    private NPCController npcScript;
+    private Camera _mainCamera;
+    private GameObject _selectedNpc;
+    private NPCController _npcScript;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        mainCamera = Camera.main;
+        _mainCamera = Camera.main;
     }
 
     // Update is called once per frame
@@ -25,39 +25,39 @@ public class DialogueTriggerManager : MonoBehaviour
         if (Mouse.current != null)
         {
             // send out a ray cast from the mouse position
-            var ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            var ray = _mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
             RaycastHit hit;
-            bool isWithinDist = Physics.Raycast(ray, out hit, maxDistance: npcToPlayerDist);
+            bool isWithinDist = Physics.Raycast(ray, out hit, maxDistance: _npcToPlayerDist);
             
             // if it hits something, check that the object is an NPC
             if (isWithinDist)
             {
                 var selection = hit.transform;
-                if (selection.CompareTag(npcTag))
+                if (selection.CompareTag(_npcTag))
                 {
                     // if it is an NPC, get the object and its controller script
-                    selectedNPC = selection.gameObject;
-                    npcScript = selectedNPC.GetComponent<NPCController>();
-                    if (npcScript != null)
+                    _selectedNpc = selection.gameObject;
+                    _npcScript = _selectedNpc.GetComponent<NPCController>();
+                    if (_npcScript != null)
                     {
-                       npcScript.RotateTowardPlayer(player.transform.position);
-                       Debug.Log(selectedNPC.name);
+                       _npcScript.RotateTowardPlayer(player.transform.position);
+                       Debug.Log(_selectedNpc.name);
                         // then show "Press T to talk" above the NPC
-                        npcScript.ShowTriggerText(true);
+                        _npcScript.ShowTriggerText(true);
                         if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
                         {
                             // if the player presses T, the dialogue begins
-                            npcScript.TriggerSpeaking(true);
+                            _npcScript.TriggerSpeaking(true);
                         }
                     }
                 }
             }
 
             // get rid of the text above the NPC when the player is too far away/not looking
-            if (!isWithinDist && selectedNPC != null)
+            if (!isWithinDist && _selectedNpc != null)
             {
-                npcScript.ShowTriggerText(false);
-                selectedNPC = null;
+                _npcScript.ShowTriggerText(false);
+                _selectedNpc = null;
             }
         }
 
