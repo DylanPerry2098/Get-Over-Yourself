@@ -3,11 +3,11 @@ using UnityEngine.InputSystem;
 
 public class DialogueTriggerManager : MonoBehaviour
 {
-    [SerializeField] private string npcTag = "NPC";
-    [SerializeField] private GameObject player;
+    public GameObject player;
     
+    private string npcTag = "NPC";
     private int npcToPlayerDist = 4;
-
+    
     private Camera mainCamera;
     private GameObject selectedNPC;
     private NPCController npcScript;
