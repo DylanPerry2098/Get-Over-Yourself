@@ -1,9 +1,8 @@
 using System;
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
-
-// TODO: resolve all JetBrains warnings
-// TODO: comment code and make terminology consistent
+using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
@@ -12,34 +11,52 @@ public class PlayerController : MonoBehaviour
     public Camera camera;
     public InputHandler inputHandler;
     
-    // private SurfaceSampler _SurfaceSampler;
-
+    // fields for dialogue
+    private string _npcTag = "NPC";
+    private int _npcToPlayerDist = 4;
+    private GameObject _selectedNpc;
+    private NPCController _npcScript;
+    public bool isInteracting { get; private set; }
+    
     [Header("Controls")] public float playerSpeed = 5.0f;
     public float jumpHeight = 10f;
     public float gravityMultiplier = 3.0f;
     public float maxFallSpeed = -25f;
-
-    [Header("Grapple")]
-    private Ray _tetherRaycast;
-    private LineRenderer _lineRenderer;
-    private Material _lineMaterial;
-    [SerializeField] private RandomAudioClip _crystalChimeRandomClip;
+    public Vector3 velocity;
     
+    [Header("Grapple")]
     private const float TetherMinLength = 1f;
     private const float TetherMaxLength = 15f;
     private const float TetherRetractExtendSpeed = 10f;
     private const float TetherShootPauseSeconds = 0.1f;
-
     private const float AimAssistRadius = 8f;
-
-    private readonly Color _maxTensionColor = Color.saddleBrown;
+    private readonly Color _maxTensionColor = Color.mediumPurple;
     private readonly Color _slackColor = Color.softYellow;
     private const float TetherLengthToFullSlack = 2.5f;
+    
+    private Ray _tetherRaycast;
+    private LineRenderer _lineRenderer;
+    private Material _lineMaterial;
     
     private float _tetherCurrentLength;
     private float _distanceToGrapplePoint;
     private Vector3 _grapplePoint;
     private bool _tetherExtending;
+
+    private Vector3 _lastFrameVelocity;
+    
+    [Header("Sounds")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioSource airWooshAudioSource;
+    [SerializeField] private AudioSource reelAudioSource;
+    
+    [SerializeField] private RandomAudioClip crystalChimeRandomClip;
+    [SerializeField] private RandomAudioClip tetherThrowRandomClip;
+    [SerializeField] private RandomAudioClip tetherUnthrowRandomClip;
+    
+    [SerializeField] private SurfaceAudioComponent footstepAudio;
+    [SerializeField] private SurfaceAudioComponent jumpAudio;
+    [SerializeField] private SurfaceAudioComponent landAudio;
 
     [Header("Smoothing")]
     // [Range(0, 1)] 
@@ -63,8 +80,6 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public float gravityValue = -9.8f;
     [HideInInspector] public Vector3 direction;
 
-    public Vector3 velocity;
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
@@ -73,9 +88,7 @@ public class PlayerController : MonoBehaviour
         _lineRenderer = GetComponent<LineRenderer>();
         _lineMaterial = _lineRenderer.material;
         _lineRenderer.enabled = false;
-
-        // _SurfaceSampler = GetComponent<SurfaceSampler>();
-    
+        
         _tetherRaycast = new Ray(transform.position, camera.transform.forward);
         
         velocity.y = -2.0f;
@@ -84,6 +97,50 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // new input system checks
+        if (Mouse.current != null)
+        {
+            // send out a ray cast from the mouse position
+            var ray = camera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            RaycastHit hit;
+            bool isWithinDist = Physics.Raycast(ray, out hit, maxDistance: _npcToPlayerDist);
+            
+            // if it hits something, check that the object is an NPC
+            if (isWithinDist)
+            {
+                var selection = hit.transform;
+                if (selection.CompareTag(_npcTag))
+                {
+                    // if it is an NPC, get the object and its controller script
+                    _selectedNpc = selection.gameObject;
+                    _npcScript = _selectedNpc.GetComponent<NPCController>();
+                    if (_npcScript != null)
+                    {
+                        _npcScript.RotateTowardPlayer(transform.position);
+                        // only show the prompt if the NPC is not already speaking
+                        if (!_npcScript.isSpeaking)
+                        {
+                            // show "Press T to talk" above the NPC
+                            _npcScript.ShowTriggerText(true);
+                            if (Keyboard.current != null &&
+                                Keyboard.current.tKey.wasPressedThisFrame)
+                            {
+                                // if the player presses T, the dialogue begins
+                                _npcScript.TriggerSpeaking(true);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // get rid of the text above the NPC when the player is too far away/not looking
+            if (!isWithinDist && _selectedNpc != null)
+            {
+                _npcScript.ShowTriggerText(false);
+                _selectedNpc = null;
+            }
+        }
+        
         // Update line render visuals
         if (_lineRenderer.enabled)
         {
@@ -110,17 +167,27 @@ public class PlayerController : MonoBehaviour
         if (inputHandler.WantsToRetract())
         {
             ExtendOrRetract(-Time.deltaTime * TetherRetractExtendSpeed);
+            reelAudioSource.pitch = 1f;
         } else if (inputHandler.WantsToExtend())
         {
             ExtendOrRetract(Time.deltaTime * TetherRetractExtendSpeed);
+            reelAudioSource.pitch = -3f;
+        }
+        else
+        {
+            reelAudioSource.volume = 0f;
         }
 
         LeashSelf();
 
-        print(SurfaceSampler.GetSurfaceTypeFromTerrain(gameObject.transform.position, Terrain.activeTerrain));
+        float volume = velocity.magnitude < 8f ? 0f : (velocity.magnitude-8f) / 20f;
+        
+        SetAirWooshAudioVolume(volume);
+
+        _lastFrameVelocity = velocity;
     }
 
-    void UpdateLineColor()
+    private void UpdateLineColor()
     {
         _lineMaterial.color = Color.Lerp(_maxTensionColor, _slackColor, (_tetherCurrentLength - _distanceToGrapplePoint)/TetherLengthToFullSlack);
     }
@@ -132,6 +199,8 @@ public class PlayerController : MonoBehaviour
             _grapplePoint = Vector3.negativeInfinity;
             _lineRenderer.enabled = false;
             _tetherExtending = false;
+            audioSource.PlayOneShot(tetherUnthrowRandomClip.GetClip(), 0.6f);
+            reelAudioSource.Stop();
             return;
         }
         _tetherRaycast.origin = transform.position;
@@ -142,7 +211,11 @@ public class PlayerController : MonoBehaviour
         {
             return;
         }
-        AudioSource.PlayClipAtPoint(_crystalChimeRandomClip.GetClip(), _grapplePoint);
+
+        audioSource.PlayOneShot(tetherThrowRandomClip.GetClip(), 0.6f);
+        reelAudioSource.Play();
+        reelAudioSource.volume = 0f;
+        AudioSource.PlayClipAtPoint(crystalChimeRandomClip.GetClip(), _grapplePoint);
         _lineRenderer.enabled = true;
         _tetherExtending = true;
         _lineRenderer.SetPosition(0, transform.position);
@@ -283,10 +356,15 @@ public class PlayerController : MonoBehaviour
         if (_tetherCurrentLength < TetherMinLength)
         {
             _tetherCurrentLength = TetherMinLength;
+            reelAudioSource.volume = 0f;
         } else if (_tetherCurrentLength > TetherMaxLength)
         {
             _tetherCurrentLength = TetherMaxLength;
-        }
+            reelAudioSource.volume = 0f;
+        } else
+        {
+            reelAudioSource.volume = 1f;
+        } 
     }
 
     public bool IsTethered()
@@ -307,5 +385,83 @@ public class PlayerController : MonoBehaviour
     private void OnApplicationFocus(bool hasFocus)
     {
         Cursor.lockState = hasFocus ? CursorLockMode.Locked : CursorLockMode.None;
+    }
+
+
+    public void PlayFootstepAudio()
+    {
+        PlaySurfaceAudio(footstepAudio, 0.45f);
+    }
+
+    public void PlayJumpAudio()
+    {
+        PlaySurfaceAudio(jumpAudio, 1f);
+    }
+
+    public void PlayLandAudio()
+    {
+        float hitGroundSpeed = _lastFrameVelocity.magnitude;
+        PlaySurfaceAudio(landAudio, hitGroundSpeed / 30f);
+    }
+    
+    private void PlaySurfaceAudio(SurfaceAudioComponent sac, float volume)
+    {
+        RaycastHit hit;
+        
+        Physics.Raycast(transform.position, Vector3.down, out hit, 2f);
+
+        if (hit.collider == null)
+        {
+            return;
+            
+        }
+
+        Collider colliderStandingOn = hit.collider;
+
+        SurfaceAudioLibrary.SurfaceType surfaceType;
+
+        if (colliderStandingOn is TerrainCollider)
+        {
+            surfaceType = SurfaceSampler.GetSurfaceTypeFromTerrain(transform.position, Terrain.activeTerrain);
+        }
+        else
+        {
+            GameObject objectStandingOn = colliderStandingOn.gameObject;
+            string objectname = objectStandingOn.name;
+            if (objectname.Contains("Pier"))
+            {
+                surfaceType = SurfaceAudioLibrary.SurfaceType.Wood;
+            } else if (objectname.Contains("rock"))
+            {
+                surfaceType = SurfaceAudioLibrary.SurfaceType.Stone;
+            }
+            else
+            {
+                surfaceType = SurfaceAudioLibrary.SurfaceType.Dirt;    
+            }
+        }
+        
+        sac.PlaySound(
+            surfaceType, volume
+        );
+    }
+    
+
+    private void SetAirWooshAudioVolume(float v)
+    {
+        airWooshAudioSource.volume = v;
+    }
+
+    public void TriggerInteract(bool trigger)
+    {
+        if (trigger)
+        {
+            isInteracting = true;
+            interactState.Enter();
+        }
+        else
+        {
+            isInteracting = false;
+        }
     }
 }
