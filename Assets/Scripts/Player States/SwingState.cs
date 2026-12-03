@@ -12,6 +12,7 @@ public class SwingState : State
         base.Enter();
         _gravityValue = player.gravityValue;
         _gravityMultiplier = player.gravityMultiplier;
+        player.CancelLookForDialogue();
     }
 
     public override void StateUpdate()
