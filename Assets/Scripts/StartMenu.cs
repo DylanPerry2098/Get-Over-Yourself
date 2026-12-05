@@ -4,9 +4,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
+using Cursor = UnityEngine.Cursor;
 
 public class StartMenu : MonoBehaviour
 {
+    public InputHandler inputHandler;
+    
     public Canvas start;
     public Canvas credits;
 
@@ -22,8 +25,12 @@ public class StartMenu : MonoBehaviour
 
     private void Start()
     {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        inputHandler.AllowMouseMovement(false);
+        inputHandler.AllowGrapple(false);
+        
         credits.enabled = false;
-
         audioSource.volume = 1f;
         
     }
@@ -42,6 +49,12 @@ public class StartMenu : MonoBehaviour
     public void NewGame()
     {
         PlayClip(buttonPress);
+        
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        inputHandler.AllowMouseMovement(true);
+        inputHandler.AllowGrapple(true);
+        
         // load the game scene
         SceneManager.LoadScene(1);
     }
