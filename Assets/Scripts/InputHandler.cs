@@ -53,5 +53,16 @@ public class InputHandler : MonoBehaviour
     {
         return slowmoActionRef.action.inProgress;
     }
-    
+
+    public void AllowMouseMovement(bool trigger)
+    {
+        if (trigger)
+        {
+            lookActionRef.action.Enable();
+        }
+        else
+        {
+            lookActionRef.action.Disable();
+        }
+    }
 }

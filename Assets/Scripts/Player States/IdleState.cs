@@ -15,6 +15,11 @@ public class IdleState : State
     {
         base.StateUpdate();
         
+        if (isGrounded)
+        {
+            player.LookForDialogue();
+        }
+        
         if (inputHandler.WantsToJump() && isGrounded)
         {
             stateMachine.ChangeState(player.jumpState);
@@ -26,7 +31,7 @@ public class IdleState : State
             stateMachine.ChangeState(player.fallState);
             return;
         }
-
+        
         if (inputHandler.GetMovement().magnitude > 0)
         {
             stateMachine.ChangeState(player.moveState);

@@ -21,6 +21,11 @@ public class MoveState : State
     public override void StateUpdate()
     {
         base.StateUpdate();
+
+        if (isGrounded)
+        {
+            player.LookForDialogue();
+        }
         
         if (moveInput.magnitude <= 0)
         {
