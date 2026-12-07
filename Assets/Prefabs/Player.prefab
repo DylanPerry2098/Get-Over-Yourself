@@ -469,7 +469,7 @@ MonoBehaviour:
   bottomAudioSource: {fileID: 2238999037543602900}
   topAudioSource: {fileID: 5446005700963713677}
   lowerYBound: 1
-  upperYBound: 25
+  upperYBound: 166
   heightSampleRateSeconds: 5
   crossfadeSmoothing: 5
 --- !u!1 &1860621694804281524
@@ -637,29 +637,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae570dc725701194db908d0b88147e02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InputHandler
-  playerActionMap:
-    m_Name: Player
-    m_Id: ecaafec0-4673-4d0a-b964-dc43f8909b68
-    m_Asset: {fileID: 0}
-    m_Actions:
-    - m_Name: New action
-      m_Type: 1
-      m_ExpectedControlType: Button
-      m_Id: d1afc366-421a-4f32-b786-166bb6832d94
-      m_Processors: 
-      m_Interactions: 
-      m_SingletonActionBindings: []
-      m_Flags: 0
-      m_Priority: 0
-    m_Bindings:
-    - m_Name: 
-      m_Id: 6f6302ea-3fd0-42be-86db-1c29716add0b
-      m_Path: 
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: New action
-      m_Flags: 0
   moveActionRef: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   lookActionRef: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   jumpActionRef: {fileID: -2099379676528639254, guid: 052faaac586de48259a63d0c4782560b, type: 3}

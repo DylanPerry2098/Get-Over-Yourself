@@ -398,7 +398,8 @@ public class PlayerController : MonoBehaviour
 
         if (colliderStandingOn is TerrainCollider)
         {
-            surfaceType = SurfaceSampler.GetSurfaceTypeFromTerrain(transform.position, Terrain.activeTerrain);
+            TerrainCollider tc = colliderStandingOn as TerrainCollider;
+            surfaceType = SurfaceSampler.GetSurfaceTypeFromTerrain(transform.position, tc);
         }
         else
         {
