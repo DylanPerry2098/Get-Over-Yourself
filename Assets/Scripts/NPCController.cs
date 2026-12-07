@@ -37,7 +37,7 @@ public class NPCController : MonoBehaviour
         shownText.text = dialogueLines[currentLineIndex]; 
         
         // progress the dialogue when pressing Enter
-        if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame && isSpeaking)
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && isSpeaking)
         {
             if (currentLineIndex + 1 < dialogueLines.Length)
             {
