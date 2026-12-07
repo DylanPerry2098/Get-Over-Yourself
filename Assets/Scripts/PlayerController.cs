@@ -26,10 +26,11 @@ public class PlayerController : MonoBehaviour
     
     [Header("Grapple")]
     private const float TetherMinLength = 1f;
-    private const float TetherMaxLength = 15f;
+    private const float TetherMaxLength = 20f;
+    private const float TetherShootLength = 15f;
     private const float TetherRetractExtendSpeed = 10f;
     private const float TetherShootPauseSeconds = 0.1f;
-    private const float AimAssistRadius = 8f;
+    private const float AimAssistRadius = 3f;
     private readonly Color _maxTensionColor = Color.mediumPurple;
     private readonly Color _slackColor = Color.softYellow;
     private const float TetherLengthToFullSlack = 2.5f;
@@ -193,7 +194,7 @@ public class PlayerController : MonoBehaviour
 
         Vector3 searchEndPoint;
         
-        if (Physics.Raycast(_tetherRaycast, out RaycastHit hit, TetherMaxLength, 1 | 1 << 6))
+        if (Physics.Raycast(_tetherRaycast, out RaycastHit hit, TetherShootLength, 1 | 1 << 6))
         {
             if (hit.collider.gameObject.layer == 6)
             { // We hit a crystal, so return the hit point as is.
@@ -211,7 +212,7 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            searchEndPoint = gameObject.transform.position + (_tetherRaycast.direction * TetherMaxLength);
+            searchEndPoint = gameObject.transform.position + (_tetherRaycast.direction * TetherShootLength);
         }
         
         // Finally, try an iterative search from player to end point for last aim assist check.
@@ -252,13 +253,19 @@ public class PlayerController : MonoBehaviour
         {
             Collider c = nearbyColliders[i];
             float distance = (searchPosition - c.gameObject.transform.position).magnitude;
-            if (distance < closestDistance)
+            float diff = Vector3.Dot(_tetherRaycast.direction, (c.transform.position - transform.position).normalized); // Crystal must be close to line of sight
+            
+            if (distance < closestDistance && diff > 0.75f)
             {
                 closestCollider = c;
                 closestDistance = distance;
             }
         }
 
+        if (float.IsPositiveInfinity(closestDistance))
+        {
+            return false;
+        } 
         collider = closestCollider;
         return true;
     }
@@ -274,6 +281,8 @@ public class PlayerController : MonoBehaviour
         if ((_lineRenderer.GetPosition(1) - _grapplePoint).magnitude < 0.5)
         {
             _tetherExtending = false;
+            //print("reach ");
+            _tetherCurrentLength = (transform.position-_grapplePoint).magnitude; // Set the current length again once reaching the desired position so there's no strange snappy movement
         }
     }
 
@@ -301,6 +310,11 @@ public class PlayerController : MonoBehaviour
 
             Vector3 correction = targetPosition - transform.position;
 
+            if (correction.magnitude > 0.5f)
+            {
+                //print("correction length of " + correction.magnitude);
+            }
+
             controller.Move(correction);
         }
     }
@@ -310,6 +324,9 @@ public class PlayerController : MonoBehaviour
      */
     private void ExtendOrRetract(float distance)
     {
+        if (!_lineRenderer.enabled || _tetherExtending)
+            return;
+        //print("Extend/retract");
         _tetherCurrentLength += distance;
         if (_tetherCurrentLength < TetherMinLength)
         {
@@ -317,6 +334,7 @@ public class PlayerController : MonoBehaviour
             reelAudioSource.volume = 0f;
         } else if (_tetherCurrentLength > TetherMaxLength)
         {
+            //print("capping " + _tetherCurrentLength + " to max length");
             _tetherCurrentLength = TetherMaxLength;
             reelAudioSource.volume = 0f;
         } else
