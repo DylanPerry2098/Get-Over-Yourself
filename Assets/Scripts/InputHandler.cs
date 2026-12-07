@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 public class InputHandler : MonoBehaviour
 {
+    [Header("Input References")]
     // There may be a better way of doing this
     public InputActionReference moveActionRef;
     public InputActionReference lookActionRef;
@@ -12,6 +13,7 @@ public class InputHandler : MonoBehaviour
     public InputActionReference retractActionRef;
     public InputActionReference extendActionRef;
     public InputActionReference slowmoActionRef;
+    public InputActionReference pauseActionRef;
     
     public Vector3 GetMovement()
     {
@@ -64,5 +66,22 @@ public class InputHandler : MonoBehaviour
         {
             lookActionRef.action.Disable();
         }
+    }
+
+    public void AllowGrapple(bool trigger)
+    {
+        if (trigger)
+        {
+            grappleActionRef.action.Enable();
+        }
+        else
+        {
+            grappleActionRef.action.Disable();
+        }
+    }
+
+    public bool WantsToEsc()
+    {
+        return pauseActionRef.action.triggered;
     }
 }
