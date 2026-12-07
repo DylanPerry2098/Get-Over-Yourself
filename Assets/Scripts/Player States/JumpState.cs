@@ -8,5 +8,6 @@ public class JumpState : State
         player.velocity.y += player.jumpHeight;
         player.PlayJumpAudio();
         stateMachine.ChangeState(player.fallState);
+        player.CancelLookForDialogue();
     }
 }
