@@ -43,8 +43,9 @@ public class PlayerController : MonoBehaviour
     private float _distanceToGrapplePoint;
     private Vector3 _grapplePoint;
     private bool _tetherExtending;
-
     private Vector3 _lastFrameVelocity;
+    private PullableCrystal _pullable;
+    private Vector3 _grappleLocalOffset;
     
     [Header("Sounds")]
     [SerializeField] private AudioSource audioSource;
@@ -79,7 +80,6 @@ public class PlayerController : MonoBehaviour
     public FallState fallState;
     public InteractState interactState;
     public SwingState swingState;
-
     [HideInInspector] public float gravityValue = -9.8f;
     [HideInInspector] public Vector3 direction;
 
@@ -101,7 +101,11 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        
+        // Update the location of the thether (since it's not made for a movable object)
+        if (_pullable != null && Time.deltaTime > 0f)
+        {
+            _grapplePoint = _pullable.transform.TransformPoint(_grappleLocalOffset);
+        }   
         
         // Update line render visuals
         if (_lineRenderer.enabled)
@@ -113,6 +117,10 @@ public class PlayerController : MonoBehaviour
             {
                 ExtendTether();
             }
+            else
+            {
+                _lineRenderer.SetPosition(1, _grapplePoint);
+            }
         }
 
         // Handle slowmo
@@ -120,7 +128,7 @@ public class PlayerController : MonoBehaviour
         {
             Time.timeScale = inputHandler.WantsToSlowmo() ? 0.2f : 1.0f;
         }
-        
+
         // Grapple controls
         if (inputHandler.WantsToGrapple())
         {
@@ -164,6 +172,7 @@ public class PlayerController : MonoBehaviour
             _tetherExtending = false;
             audioSource.PlayOneShot(tetherUnthrowRandomClip.GetClip(), 0.6f);
             reelAudioSource.Stop();
+            _pullable = null;
             return;
         }
         _tetherRaycast.origin = transform.position;
@@ -173,6 +182,19 @@ public class PlayerController : MonoBehaviour
         if (!SearchForGrapplePoint(out _grapplePoint) || (_grapplePoint - transform.position).magnitude > TetherMaxLength)
         {
             return;
+        }
+
+        _pullable = null;
+        var nearby = new Collider[4];
+        int n = Physics.OverlapSphereNonAlloc(_grapplePoint, 0.5f, nearby, 1 << 6);
+        for (int i = 0; i < n; i++)
+        {
+            if (nearby[i].attachedRigidbody != null &&
+                nearby[i].attachedRigidbody.TryGetComponent(out _pullable))
+            {
+                _grappleLocalOffset = _pullable.transform.InverseTransformPoint(_grapplePoint);
+                break;
+            }
         }
 
         audioSource.PlayOneShot(tetherThrowRandomClip.GetClip(), 0.6f);
@@ -327,7 +349,18 @@ public class PlayerController : MonoBehaviour
                 //print("correction length of " + correction.magnitude);
             }
 
-            controller.Move(correction);
+            if (_pullable != null && Time.deltaTime > 0f)
+            {
+                float maxStep = _pullable.maxPullSpeed * Time.deltaTime;
+                Vector3 crystalMove = Vector3.ClampMagnitude(correction, maxStep);
+
+                controller.Move(correction - crystalMove);
+                _pullable.Body.linearVelocity = -crystalMove / Time.deltaTime;
+            }
+            else
+            {
+                controller.Move(correction);
+            }
         }
     }
 
