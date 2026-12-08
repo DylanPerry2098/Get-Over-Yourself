@@ -59,6 +59,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private SurfaceAudioComponent jumpAudio;
     [SerializeField] private SurfaceAudioComponent landAudio;
 
+    [SerializeField] private Canvas playerUI;
+    
     [Header("Smoothing")]
     // [Range(0, 1)] 
     // public float speedDampTime = 0.1f;
@@ -84,6 +86,7 @@ public class PlayerController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
+        Instantiate(playerUI);
         _tetherCurrentLength = TetherMaxLength;
         camera = GetComponentInChildren<Camera>();
         _lineRenderer = GetComponent<LineRenderer>();

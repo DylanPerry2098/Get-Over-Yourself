@@ -10,8 +10,8 @@ public class NPCController : MonoBehaviour
     public PlayerController playerScript;
     
     private TextMeshPro triggerText; 
-    private Canvas dialogueBox;
-    private TextMeshProUGUI shownText;
+    [SerializeField] Canvas dialogueBox;
+    TextMeshProUGUI shownText;
 
     [SerializeField] public bool rotateTowardsPlayer = true; 
     
@@ -26,7 +26,7 @@ public class NPCController : MonoBehaviour
         isSpeaking = false;
         currentLineIndex = 0; 
         triggerText = GetComponentInChildren<TextMeshPro>();
-        dialogueBox = GetComponentInChildren<Canvas>();
+        dialogueBox = Instantiate(dialogueBox);
         shownText = dialogueBox.GetComponentInChildren<TextMeshProUGUI>();
         triggerText.enabled = false;
         dialogueBox.gameObject.SetActive(false);
@@ -41,6 +41,7 @@ public class NPCController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        
         // show the current line of dialogue
         shownText.text = dialogueLines[currentLineIndex]; 
         

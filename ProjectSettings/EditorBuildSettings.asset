@@ -9,10 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/StartMenu.unity
     guid: 851d9268c0b2a64499fa61337a7f258f
   - enabled: 1
-    path: Assets/Scenes/FirstHalfScene.unity
-    guid: 82db6142de1ce2a4abe6b2ade411fabf
-  - enabled: 1
-    path: Assets/Scenes/SecondHalfScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/MountainTerrainScene.unity
+    guid: 526032c62275d438f87b9d4bb72abef4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
