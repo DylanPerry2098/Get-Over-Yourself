@@ -1106,7 +1106,7 @@
                 {
                     "name": "",
                     "id": "9c190774-f146-4145-9ff8-ef041530b0d4",
-                    "path": "<Keyboard>/escape",
+                    "path": "<Keyboard>/tab",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
