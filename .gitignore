@@ -113,3 +113,4 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 .DS_Store
+Assets/Free HDR Skyboxes Pack/Texture/Sky-3.hdr.meta
