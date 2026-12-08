@@ -79396,6 +79396,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: GrannyLower
       objectReference: {fileID: 0}
+    - target: {fileID: 3961518335032606028, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -125
+      objectReference: {fileID: 0}
+    - target: {fileID: 3961518335032606028, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -12.5
+      objectReference: {fileID: 0}
     - target: {fileID: 5463862805616086209, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
       propertyPath: m_LocalPosition.x
       value: 170.26456
@@ -79463,6 +79471,22 @@ PrefabInstance:
     - target: {fileID: 5609453649583913038, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
       propertyPath: 'dialogueLines.Array.data[4]'
       value: Just be sure you come back in one piece. Please.
+      objectReference: {fileID: 0}
+    - target: {fileID: 6656991933066878713, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 6656991933066878713, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 8807175841959359810, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 8807175841959359810, guid: 796a4a05c8920460e9f0b1eee54c6384, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 40
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
