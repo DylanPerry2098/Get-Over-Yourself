@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine.UI;
 
 public class NPCController : MonoBehaviour
@@ -11,6 +12,8 @@ public class NPCController : MonoBehaviour
     private TextMeshPro triggerText; 
     private Canvas dialogueBox;
     private TextMeshProUGUI shownText;
+
+    [SerializeField] public bool rotateTowardsPlayer = true; 
     
     // manually input the dialogue
     [SerializeField, TextArea(2, 5)] private string[] dialogueLines;
@@ -28,6 +31,11 @@ public class NPCController : MonoBehaviour
         triggerText.enabled = false;
         dialogueBox.gameObject.SetActive(false);
         shownText.text = dialogueLines[0];
+
+        if (playerScript == null)
+        {
+            playerScript = FindAnyObjectByType<PlayerController>(); // Fallback
+        }
     }
 
     // Update is called once per frame
@@ -66,6 +74,10 @@ public class NPCController : MonoBehaviour
 
     public void RotateTowardPlayer(Vector3 playerPos)
     {
+        if (!rotateTowardsPlayer)
+        {
+            return; // Signs shouldn't rotate towards player.
+        }
         Vector3 direction = playerPos - transform.position;
         direction.y = 0;
         transform.rotation = Quaternion.LookRotation(direction) 
