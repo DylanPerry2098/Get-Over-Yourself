@@ -103,6 +103,7 @@ public class PlayerController : MonoBehaviour
         // Update line render visuals
         if (_lineRenderer.enabled)
         {
+            _distanceToGrapplePoint = (transform.position - _grapplePoint).magnitude;
             UpdateLineColor();
             _lineRenderer.SetPosition(0, transform.position);
             if (_tetherExtending)
@@ -166,7 +167,7 @@ public class PlayerController : MonoBehaviour
         _tetherRaycast.direction = camera.transform.forward;
         // Debug.DrawRay(transform.position, _tetherRaycast.direction * TetherMaxLength, Color.red);
 
-        if (!SearchForGrapplePoint(out _grapplePoint))
+        if (!SearchForGrapplePoint(out _grapplePoint) || (_grapplePoint - transform.position).magnitude > TetherMaxLength)
         {
             return;
         }
@@ -233,6 +234,14 @@ public class PlayerController : MonoBehaviour
         
         return false;
     }
+    private bool HasLineOfSight(Collider target)
+    {
+        if (Physics.Linecast(_tetherRaycast.origin, target.bounds.center, out RaycastHit hit, 1 | 1 << 6))
+        {
+            return hit.collider == target; 
+        }
+        return true;
+    }
 
     private bool SearchInSphereForCollider(out Collider collider, Vector3 searchPosition, int layerMask)
     {
@@ -255,7 +264,7 @@ public class PlayerController : MonoBehaviour
             float distance = (searchPosition - c.gameObject.transform.position).magnitude;
             float diff = Vector3.Dot(_tetherRaycast.direction, (c.transform.position - transform.position).normalized); // Crystal must be close to line of sight
             
-            if (distance < closestDistance && diff > 0.75f)
+            if (distance < closestDistance && diff > 0.75f && HasLineOfSight(c))
             {
                 closestCollider = c;
                 closestDistance = distance;
@@ -488,6 +497,7 @@ public class PlayerController : MonoBehaviour
         }
     }
     
+
     public void CancelLookForDialogue()
     {
         if (_npcScript != null && _selectedNpc != null)
