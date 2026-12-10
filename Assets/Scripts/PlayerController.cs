@@ -6,6 +6,10 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+
+    public event Action GrappleStarted;
+    public event Action GrappleEnded;
+
     [Header("Objects")] public CharacterController controller;
     public Animator animator;
     public Camera camera;
@@ -173,6 +177,7 @@ public class PlayerController : MonoBehaviour
             audioSource.PlayOneShot(tetherUnthrowRandomClip.GetClip(), 0.6f);
             reelAudioSource.Stop();
             _pullable = null;
+            GrappleEnded?.Invoke();
             return;
         }
         _tetherRaycast.origin = transform.position;
@@ -203,6 +208,7 @@ public class PlayerController : MonoBehaviour
         AudioSource.PlayClipAtPoint(crystalChimeRandomClip.GetClip(), _grapplePoint);
         _lineRenderer.enabled = true;
         _tetherExtending = true;
+        GrappleStarted?.Invoke();
         _lineRenderer.SetPosition(0, transform.position);
         _lineRenderer.SetPosition(1, transform.position);
         _tetherCurrentLength = (_grapplePoint - transform.position).magnitude;
